@@ -138,10 +138,19 @@ class PermissionManager: ObservableObject {
         Task {
             do {
                 try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
-                print("✅ Screen Time Permission Granted")
+                DispatchQueue.main.async {
+                    self.screenTimePermissionGranted = true
+                }
+                print("✅ Screen Time UI Permission Granted")
             } catch {
                 print("❌ Screen Time not supported without Apple approval")
             }
+        }
+    }
+    
+    func checkScreenTimePermission() {
+        DispatchQueue.main.async {
+            self.screenTimePermissionGranted = AuthorizationCenter.shared.authorizationStatus == .approved
         }
     }
     
@@ -232,6 +241,7 @@ class PermissionManager: ObservableObject {
         checkNotificationPermission()
         checkLocationPermission()
         checkContactsPermission()
+        checkScreenTimePermission()
     }
     
     // MARK: - Request All Permissions
@@ -258,23 +268,60 @@ class ScreenTimeManager: ObservableObject {
     static let shared = ScreenTimeManager()
     
     @Published var selection = FamilyActivitySelection()
+    @Published var isMonitoring: Bool = false
     
     private let store = ManagedSettingsStore()
+    private let deviceActivityCenter = DeviceActivityCenter()
+    
+    // An arbitrary name for our activity schedule
+    let activityName = DeviceActivityName("ParentalControl.DailyActivity")
     
     func requestPermission() {
         Task {
             do {
                 try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
-                print("✅ Screen Time Permission Granted")
+                print("✅ Screen Time (Family Controls) Permission Granted")
+                DispatchQueue.main.async {
+                    self.startMonitoring()
+                }
             } catch {
-                print("❌ Screen Time not available. Apple entitlement required.")
+                print("❌ Screen Time not available. Apple entitlement (\(error.localizedDescription)) required.")
             }
         }
     }
     
     func setAppLimit() {
-        // Just log for now (real blocking needs entitlement)
-        print("📱 Selected Apps: \(selection.applicationTokens)")
-        print("⏱️ Limit set (simulation only)")
+        print("📱 Selected Apps: \(selection.applicationTokens.count)")
+        print("🌐 Selected Domains: \(selection.webDomainTokens.count)")
+        
+        // This actually blocks the apps and websites chosen by the user
+        store.shield.applications = selection.applicationTokens.isEmpty ? nil : selection.applicationTokens
+        store.shield.webDomains = selection.webDomainTokens.isEmpty ? nil : selection.webDomainTokens
+        
+        print("⏱️ Limit bounds applied to ManagedSettingsStore")
+    }
+    
+    func startMonitoring() {
+        // Create a schedule that runs all day
+        let schedule = DeviceActivitySchedule(
+            intervalStart: DateComponents(hour: 0, minute: 0),
+            intervalEnd: DateComponents(hour: 23, minute: 59),
+            repeats: true
+        )
+        
+        do {
+            try deviceActivityCenter.startMonitoring(activityName, during: schedule)
+            isMonitoring = true
+            print("👁️ Screen Time Monitoring Started")
+        } catch {
+            print("❌ Failed to start monitoring: \(error.localizedDescription)")
+        }
+    }
+    
+    func stopMonitoring() {
+        deviceActivityCenter.stopMonitoring([activityName])
+        store.clearAllSettings()
+        isMonitoring = false
+        print("🛑 Screen Time Monitoring Stopped")
     }
 }

@@ -9,6 +9,7 @@ import SwiftUI
 import CoreLocation
 import Combine
 import FamilyControls
+import DeviceActivity
 
 struct DashboardView: View {
     
@@ -43,18 +44,54 @@ struct DashboardView: View {
         }
     }
     
+    @State private var isPickerPresented = false
+    @State private var filter = DeviceActivityFilter(segment: .daily(during: Calendar.current.dateInterval(of: .day, for: .now)!))
+
     var screenTimeSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             
             Text("Screen Time Control")
                 .font(.headline)
             
-            Button("Request Screen Time Permission") {
-                screenTimeManager.requestPermission()
+            HStack {
+                Button("Request Permission") {
+                    screenTimeManager.requestPermission()
+                }
+                .buttonStyle(.bordered)
+                
+                if screenTimeManager.isMonitoring {
+                    Button("Stop Monitoring") {
+                        screenTimeManager.stopMonitoring()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.red)
+                }
             }
             
             Button("Select Apps & Set Limit") {
+                isPickerPresented = true
+            }
+            .buttonStyle(.borderedProminent)
+            .familyActivityPicker(isPresented: $isPickerPresented, selection: $screenTimeManager.selection)
+            .onChange(of: screenTimeManager.selection) { _ in
                 screenTimeManager.setAppLimit()
+            }
+            
+            if screenTimeManager.isMonitoring {
+                Text("App & Web Usage Today")
+                    .font(.subheadline)
+                    .padding(.top, 5)
+                
+                // The DeviceActivityReport is isolated. It loads the Extension's view.
+                DeviceActivityReport(.init(rawValue: "Total Activity"), filter: filter)
+                    .frame(height: 300)
+                    .background(Color.white)
+                    .cornerRadius(12)
+                    .shadow(radius: 2)
+            } else {
+                Text("Start monitoring to see app usage.")
+                    .font(.caption)
+                    .foregroundColor(.gray)
             }
         }
         .padding()

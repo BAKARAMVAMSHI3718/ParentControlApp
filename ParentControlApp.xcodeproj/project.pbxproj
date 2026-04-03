@@ -6,8 +6,22 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXCopyFilesBuildPhase section */
+		BAD9AB732F7FB5DA00B3FA4F /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		BA798E4F2F7D3BD60031A09C /* ParentControlApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ParentControlApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BAD9AB652F7FB5D900B3FA4F /* DeviceActivity.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = DeviceActivity.framework; path = System/Library/Frameworks/DeviceActivity.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -46,6 +60,7 @@
 			isa = PBXGroup;
 			children = (
 				BA798E512F7D3BD60031A09C /* ParentControlApp */,
+				BAD9AB642F7FB5D900B3FA4F /* Frameworks */,
 				BA798E502F7D3BD60031A09C /* Products */,
 			);
 			sourceTree = "<group>";
@@ -58,6 +73,14 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		BAD9AB642F7FB5D900B3FA4F /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				BAD9AB652F7FB5D900B3FA4F /* DeviceActivity.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -68,6 +91,7 @@
 				BA798E4B2F7D3BD60031A09C /* Sources */,
 				BA798E4C2F7D3BD60031A09C /* Frameworks */,
 				BA798E4D2F7D3BD60031A09C /* Resources */,
+				BAD9AB732F7FB5DA00B3FA4F /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
